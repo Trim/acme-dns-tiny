@@ -16,6 +16,8 @@ did not use the patch part defined by the semantic version.
 
 ## [Unreleased]
 
+## [v4.1] - 2026-12-08
+
 ### Added
 
 - a `Profile` can be added to the `[acmednstiny]` section in configuration file.
