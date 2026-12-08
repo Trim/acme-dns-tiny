@@ -199,7 +199,7 @@ class TestACMEDNSTiny(unittest.TestCase):
 
     def test_failure_unknown_profile(self):
         """Fail to request a certificate with profile not advertised by ACME service."""
-        self.assertRaisesRegex(RuntimeError,
+        self.assertRaisesRegex(ValueError,
                                "The ACME server do not provide profile 'unknown', it provides: .*",
                                acme_dns_tiny.main, [self.configs['invalid_profile'],
                                                     "--verbose"])
