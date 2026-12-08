@@ -2,3 +2,7 @@ coverage
 argparse
 configparser
 requests
+dnspython
+pycodestyle
+pylint
+yamllint
