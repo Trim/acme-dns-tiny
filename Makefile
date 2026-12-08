@@ -3,6 +3,7 @@
 DEFAULT: requirements
 
 virtual_env = $$VIRTUAL_ENV
+container_registry = registry.adorsaz.ch/adrien/acme-dns-tiny
 
 requirements:
 ifndef virtual_env
@@ -46,3 +47,19 @@ unit_test_all_with_coverage: requirements
 	python3-coverage report --include=acme_dns_tiny.py,tools/acme_account_rollover.py,tools/acme_account_deactivate.py
 	python3-coverage html
 
+container_publish: container_build
+	podman login "$(container_registry)"
+	podman push "$(container_registry):debian-oldstable-slim"
+	podman push "$(container_registry):debian-stable-slim"
+	podman push "$(container_registry):debian-testing-slim"
+
+container_build:
+	podman build --build-arg DEBIAN_RELEASE="oldstable" \
+		-t "$(container_registry):debian-oldstable-slim" \
+		-f containers/Containerfile
+	podman build --build-arg DEBIAN_RELEASE="stable" \
+		-t "$(container_registry):debian-stable-slim" \
+		-f containers/Containerfile
+	podman build --build-arg DEBIAN_RELEASE="testing" \
+		-t "$(container_registry):debian-testing-slim" \
+		-f containers/Containerfile

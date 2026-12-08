@@ -11,8 +11,8 @@ IFS=$'\n\t'
 apt-get update
 
 apt-get install -y --no-install-recommends \
-  python3-minimal python3-dnspython python3-requests pylint \
-  python3-coverage pycodestyle
+  make python3-minimal python3-dnspython python3-requests pylint \
+  python3-coverage pycodestyle yamllint
 
 apt-get clean
 

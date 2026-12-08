@@ -60,14 +60,7 @@ stages:
 ###
 
 # To keep Gitlab runners isolated from host, build needed images on a safe host
-# with rootless podman:
-#   $ export CONTAINER_REGISTRY=registry.adorsaz.ch/adrien/acme-dns-tiny
-#   $ podman login "${CONTAINER_REGISTRY}"
-#   $ export DEBIAN_RELEASE=stable # then do for oldstable and testing
-#   $ podman build --build-arg DEBIAN_RELEASE="${DEBIAN_RELEASE}"
-#     -t "${CONTAINER_REGISTRY}:debian-${DEBIAN_RELEASE}-slim" \
-#     -f containers/Containerfile
-#   $ podman push "${CONTAINER_REGISTRY}:debian-${DEBIAN_RELEASE}-slim"
+# with rootless podman: make container_publish
 
 ###
 ### Stage: check
@@ -75,48 +68,19 @@ stages:
 
 .check-common:
   extends: .check
-  image: ${CONTAINER_REGISTRY}/acme-dns-tiny:debian-oldstable-slim
+  image: ${CONTAINER_REGISTRY}/acme-dns-tiny:debian-stable-slim
 
 compile:
   extends: .check-common
-  script:
-    - python3 -m py_compile acme_dns_tiny.py tools/*.py tests/*.py
+  script: make compile
 
 lint:
   extends: .check-common
-  script: |
-    #!/usr/bin/env bash
-
-    set -euxo pipefail
-    IFS=$'\n\t'
-
-    pylint acme_dns_tiny.py
-    pylint tools/acme_account_deactivate.py
-    pylint tools/acme_account_rollover.py
-    pylint tests/config_factory.py
-    pylint tests/staging_test_acme_dns_tiny.py
-    pylint --disable=W0702 tests/unit_test_acme_dns_tiny.py
-    pylint tests/staging_test_acme_account_deactivate.py
-    pylint tests/staging_test_acme_account_rollover.py
+  script: make lint
 
 pep8:
   extends: .check-common
-  script: |
-    #!/usr/bin/env bash
-
-    set -euxo pipefail
-    IFS=$'\n\t'
-
-    pycodestyle --max-line-length=99 --ignore=E401,W503 --exclude=tests .
-    pycodestyle --max-line-length=99 --ignore=E722 tests
-
-yamllint:
-  extends: .check
-  image:
-    name: cytopia/yamllint
-    entrypoint: ["/bin/ash", "-c"]
-  script:
-    - yamllint -f colored .
+  script: make pep8
 
 ###
 ### Stage: unit_test
