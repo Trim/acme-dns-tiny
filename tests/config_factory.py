@@ -96,7 +96,7 @@ def generate_acme_dns_tiny_config():  # pylint: disable=too-many-locals,too-many
     _, domain_key, _, config = generate_config(account_key)
     os.remove(domain_key)
 
-    config["acmednstiny"]["profile"] = "shortlived"
+    config["acmednstiny"]["Profile"] = "shortlived"
 
     good_cname_with_profile = NamedTemporaryFile(delete=False)
     with open(good_cname_with_profile.name, 'w', encoding='utf-8') as configfile:

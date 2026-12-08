@@ -18,8 +18,8 @@ did not use the patch part defined by the semantic version.
 
 ### Added
 
-- a `profile` can be added to the `[acmednstiny]` section in configuration file.
-  When a `profile` is set, acme-dns-tiny will request the server to create
+- a `Profile` can be added to the `[acmednstiny]` section in configuration file.
+  When a `Profile` is set, acme-dns-tiny will request the server to create
   special kind of certificates. Profile names are defined by the ACME service
 
 ### Fixed
