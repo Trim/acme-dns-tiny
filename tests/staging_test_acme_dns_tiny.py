@@ -92,6 +92,19 @@ class TestACMEDNSTiny(unittest.TestCase):
 
         self._assert_certificate_chain(certchain)
 
+    def test_success_cn_with_profile(self):
+        """Successfully issue a certificate with specific profile."""
+        old_stdout = sys.stdout
+        sys.stdout = StringIO()
+
+        acme_dns_tiny.main([self.configs['good_cname_with_profile'], "--verbose"])
+        certchain = sys.stdout.getvalue()
+
+        sys.stdout.close()
+        sys.stdout = old_stdout
+
+        self._assert_certificate_chain(certchain)
+
     def test_success_cn_without_contacts(self):
         """Successfully issue a certificate via CN, but without Contacts field."""
         old_stdout = sys.stdout
@@ -182,6 +195,13 @@ class TestACMEDNSTiny(unittest.TestCase):
                                "Unable to add DNS resource to "
                                f"_acme-challenge.{os.getenv('GITLABCI_DOMAIN')}.",
                                acme_dns_tiny.main, [self.configs['invalid_tsig_name'],
+                                                    "--verbose"])
+
+    def test_failure_unknown_profile(self):
+        """Fail to request a certificate with profile not advertised by ACME service."""
+        self.assertRaisesRegex(RuntimeError,
+                               "The ACME server do not provide profile 'unknown', it provides: .*",
+                               acme_dns_tiny.main, [self.configs['invalid_profile'],
                                                     "--verbose"])
 
 

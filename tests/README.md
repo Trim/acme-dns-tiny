@@ -26,7 +26,7 @@ like [Vimspector](https://github.com/puremourning/vimspector).
 ### Install requirements
 
 If you run tests on a Gitlab CI/CD pipeline, the pipeline is already configured
-to build Docker images with requirements.
+to build container images with requirements.
 
 Otherwise, install the test requirements on your machine:
   * `cd /path/to/acme-dns-tiny`
@@ -36,7 +36,7 @@ Otherwise, install the test requirements on your machine:
 
 You can run a minimal ACME server to run tests on your computer.
 
-In the folder `docker/acme-server`, you'll find a `docker-compose` configuration
+In the folder `containers/acme-server`, you'll find a `container-compose` configuration
 to easily start [pebble](https://github.com/letsencrypt/pebble) (a miniature ACME server
 created by Let's Encrypt to help ACME client developpers).
 
@@ -46,7 +46,7 @@ It also run tests for Debian stable on Let's Encrypt ACME staging server.
 ### Run tests localy
 
 If you run tests on a Gitlab CI/CD pipeline, the pipeline is already configured
-to run them on the built Docker images.
+to run them on the built container images.
 
 Otherwise, run the test suit with (in the terminal / IDE configured with the
 environment variables):

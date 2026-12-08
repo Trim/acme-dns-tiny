@@ -140,6 +140,7 @@ def get_crt(config, log=LOGGER):
     # main code
     acme_timeout = config["acmednstiny"].getint("Timeout") or None
     dns_timeout = config["DNS"].getint("Timeout") or None
+    needed_profile = config["acmednstiny"].get("profile", None)
     adt_headers = {'User-Agent': 'acme-dns-tiny/4.0',
                    'Accept-Language': config["acmednstiny"]["Language"]}
     nonce = None
@@ -202,6 +203,13 @@ def get_crt(config, log=LOGGER):
     acme_config = requests.get(config["acmednstiny"]["ACMEDirectory"], headers=adt_headers,
                                timeout=acme_timeout).json()
     terms_service = acme_config.get("meta", {}).get("termsOfService", "")
+    profiles = acme_config.get("meta", {}).get("profiles", None)
+
+    if needed_profile is not None:
+        log.info("Select ACME profile to build certificate")
+        if profiles is None or needed_profile not in profiles:
+            raise ValueError(f"The ACME server do not provide profile '{needed_profile}'"
+                             f", it provides: {profiles}")
 
     log.info("Register ACME Account to get the account identifier.")
     account_request = {}
@@ -239,6 +247,10 @@ def get_crt(config, log=LOGGER):
     # new order
     log.info("Request to the ACME server an order to validate domains.")
     new_order = {"identifiers": [{"type": "dns", "value": domain} for domain in domains]}
+
+    if needed_profile is not None:
+        new_order["profile"] = needed_profile
+
     http_response, order = _send_signed_request(acme_config["newOrder"], new_order)
     if http_response.status_code == 201:
         order_location = http_response.headers['Location']

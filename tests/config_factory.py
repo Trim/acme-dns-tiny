@@ -92,6 +92,16 @@ def generate_acme_dns_tiny_config():  # pylint: disable=too-many-locals,too-many
     with open(good_cname.name, 'w', encoding='utf-8') as configfile:
         config.write(configfile)
 
+    # Simple configuration with good options and with profile selection
+    _, domain_key, _, config = generate_config(account_key)
+    os.remove(domain_key)
+
+    config["acmednstiny"]["profile"] = "shortlived"
+
+    good_cname_with_profile = NamedTemporaryFile(delete=False)
+    with open(good_cname_with_profile.name, 'w', encoding='utf-8') as configfile:
+        config.write(configfile)
+
     # Simple configuration with good options, without contacts field
     _, domain_key, _, config = generate_config(account_key)
     os.remove(domain_key)
@@ -181,15 +191,27 @@ def generate_acme_dns_tiny_config():  # pylint: disable=too-many-locals,too-many
     with open(invalid_tsig_name.name, 'w', encoding='utf-8') as configfile:
         config.write(configfile)
 
+    # Request profile not advertised by the ACME service
+    _, domain_key, _, config = generate_config(account_key)
+    os.remove(domain_key)
+
+    config["acmednstiny"]["profile"] = "unknown"
+
+    invalid_profile = NamedTemporaryFile(delete=False)
+    with open(invalid_profile.name, 'w', encoding='utf-8') as configfile:
+        config.write(configfile)
+
     return {
         # configs
         "good_cname": good_cname.name,
         "good_cname_without_contacts": good_cname_without_contacts.name,
         "good_cname_without_csr": good_cname_without_csr.name,
+        "good_cname_with_profile": good_cname_with_profile.name,
         "wild_cname": wild_cname.name,
         "good_san": good_san.name,
         "wild_san": wild_san.name,
         "invalid_tsig_name": invalid_tsig_name.name,
+        "invalid_profile": invalid_profile.name,
         # cname CSR file to use with good_cname_without_csr as argument
         "cname_csr": cname_csr,
     }
